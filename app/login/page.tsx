@@ -71,9 +71,10 @@ export default async function AuthPage({
                 name="email"
                 type="email"
                 required
-                placeholder="bullskc37@gmail.com"
+                placeholder="관리자 이메일 주소"
+                autoComplete="username"
                 className={styles.input}
-                defaultValue={isSignup ? '' : 'bullskc37@gmail.com'}
+                defaultValue=""
               />
             </div>
           </div>
@@ -101,8 +102,9 @@ export default async function AuthPage({
                 type="password"
                 required
                 placeholder="••••••••••••"
+                autoComplete={isSignup ? 'new-password' : 'current-password'}
                 className={styles.input}
-                defaultValue={isSignup ? '' : 'shin5082@12'}
+                defaultValue=""
               />
               <button type="button" className={styles.inputIconRight} title="비밀번호 표시">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

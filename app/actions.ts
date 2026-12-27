@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { isAdminEmail, isAdminUser } from '@/utils/admin'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
@@ -118,6 +119,22 @@ export async function createPost(input: CreatePostInput): Promise<{
     }
   }
 
+  // 1-1. 관리자 권한 검증 (일반 로그인 사용자의 임의 게시 방지)
+  if (!isAdminUser(user)) {
+    return {
+      success: false,
+      error: '관리자 권한이 없는 계정입니다. 허용된 관리자 계정으로 로그인해주세요.',
+    }
+  }
+
+  // 1-2. 필수 입력값 검증
+  if (!input?.title?.trim() || !input?.content?.trim() || !input?.categoryId) {
+    return {
+      success: false,
+      error: '제목, 내용, 카테고리를 입력해주세요.',
+    }
+  }
+
   // 2. 서버 사이드 데이터베이스 Insert
   const { data, error } = await supabase
     .from('posts')
@@ -184,6 +201,11 @@ export async function signup(formData: FormData) {
 
   if (!email || !password) {
     redirect(`/login?mode=signup&error=${encodeURIComponent('이메일과 비밀번호를 입력해주세요.')}`)
+  }
+
+  // 관리자로 허용된 이메일만 계정을 등록할 수 있도록 제한
+  if (!isAdminEmail(email)) {
+    redirect(`/login?mode=signup&error=${encodeURIComponent('관리자 계정으로 허용된 이메일이 아닙니다.')}`)
   }
 
   const { error } = await supabase.auth.signUp({

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
+import { isAdminEmail } from '@/utils/admin'
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
@@ -35,6 +36,13 @@ export async function signup(formData: FormData) {
 
   if (!email || !password) {
     redirect('/login?mode=signup&error=Email and password are required')
+  }
+
+  // 관리자로 허용된 이메일만 계정을 등록할 수 있도록 제한
+  if (!isAdminEmail(email)) {
+    redirect(
+      `/login?mode=signup&error=${encodeURIComponent('관리자 계정으로 허용된 이메일이 아닙니다.')}`
+    )
   }
 
   const { error } = await supabase.auth.signUp({
